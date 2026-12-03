@@ -393,6 +393,12 @@ public:
     static constexpr Pt SeatAnchor      = { 184.0f, 226.0f };
     static constexpr Pt LeftPawRest     = { 164.0f, 235.0f };
     static constexpr Pt RightPawRest    = { 204.0f, 235.0f };
+    static Pt restLeftPaw() {
+        return KeyboardLayout::varmiloKoi108() ? Pt{ 226.0f, 245.0f } : LeftPawRest;
+    }
+    static Pt restRightPaw() {
+        return KeyboardLayout::varmiloKoi108() ? Pt{ 266.0f, 245.0f } : RightPawRest;
+    }
     static constexpr Pt HindFootRest    = { 214.0f, 234.0f };
     static constexpr Pt MouseBaseCenter = { 78.0f, 258.0f };
 
@@ -1191,16 +1197,16 @@ public:
             rightPawTyping = true;
             leftPawOnMouse = false;
         } else if (dizzy > 0.35f) {
-            leftPaw.setTarget(LeftPawRest);
-            rightPaw.setTarget(RightPawRest);
+            leftPaw.setTarget(restLeftPaw());
+            rightPaw.setTarget(restRightPaw());
             hindFoot.setTarget(HindFootRest);
             hindFootActive.target = 0.0f;
             leftPawTyping = false;
             rightPawTyping = false;
             leftPawOnMouse = false;
         } else if (lie > 0.45f) {
-            leftPaw.setTarget(LeftPawRest);
-            rightPaw.setTarget(RightPawRest);
+            leftPaw.setTarget(restLeftPaw());
+            rightPaw.setTarget(restRightPaw());
             hindFoot.setTarget(HindFootRest);
             hindFootActive.target = 0.0f;
             leftPawTyping = false;
@@ -1235,7 +1241,7 @@ public:
                 leftPawTyping = false;
                 leftPawOnMouse = true;
             } else {
-                leftPaw.setTarget(LeftPawRest);
+                leftPaw.setTarget(restLeftPaw());
                 leftPawTyping = false;
                 leftPawOnMouse = false;
             }
@@ -1251,7 +1257,7 @@ public:
                 rightPaw.setTarget(KeyboardLayout::canvasPointForKey(rightKey));
                 rightPawTyping = true;
             } else {
-                rightPaw.setTarget(RightPawRest);
+                rightPaw.setTarget(restRightPaw());
                 rightPawTyping = false;
             }
 
@@ -1317,7 +1323,8 @@ public:
             targetShiftX = (avgX - 184.0f) * 0.14f;
             targetBodyTilt = (avgX - 184.0f) * 0.0011f;
         }
-        bodyShiftX.target = std::clamp(targetShiftX, -16.0f, 16.0f);
+        float centerBias = KeyboardLayout::varmiloKoi108() ? 24.0f : 0.0f;
+        bodyShiftX.target = std::clamp(targetShiftX, -16.0f, 16.0f) + centerBias;
         bodyTilt.target = std::clamp(targetBodyTilt, -0.12f, 0.12f) + scruffSwing.value * scruff;
         bodySquash.target = 1.0f - hunt * 0.11f + scruff * 0.16f;
         headOffsetY.target = ((leftPawTyping || rightPawTyping) ? 3.5f : (sleepiness * 5.0f * (1.0f - classicSleepBlend) + hunt * 10.5f))

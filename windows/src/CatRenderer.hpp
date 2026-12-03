@@ -3999,8 +3999,10 @@ private:
             rPos = {right.x,right.y};
         }
 
-        float lDist = std::hypot(lPos.x - CatPhysics::LeftPawRest.x, lPos.y - CatPhysics::LeftPawRest.y);
-        float rDist = std::hypot(rPos.x - CatPhysics::RightPawRest.x, rPos.y - CatPhysics::RightPawRest.y);
+        Pt restL = CatPhysics::restLeftPaw();
+        Pt restR = CatPhysics::restRightPaw();
+        float lDist = std::hypot(lPos.x - restL.x, lPos.y - restL.y);
+        float rDist = std::hypot(rPos.x - restR.x, rPos.y - restR.y);
 
         const Build& bd = buildOf(skin);
         float bw = skin.shape.bodyWidth;
