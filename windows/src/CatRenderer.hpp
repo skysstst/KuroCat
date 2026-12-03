@@ -1808,24 +1808,64 @@ private:
         }
 
         if (kbSkin.id == "builtin:3") {
-            if (Gdiplus::Bitmap* koiBmp = getVarmiloKoi108Bitmap()) {
+            const bool level = KeyboardLayout::levelKeyboard();
+            static Gdiplus::Bitmap* warpedCache = nullptr;
+            static bool cachedLevel = false;
+            static bool cacheInit = false;
+            Pt qTL = KeyboardLayout::screenQuadPoint(0.0f, 0.0f);
+            Pt qTR = KeyboardLayout::screenQuadPoint(1.0f, 0.0f);
+            Pt qBL = KeyboardLayout::screenQuadPoint(0.0f, 1.0f);
+            Pt qBR = KeyboardLayout::screenQuadPoint(1.0f, 1.0f);
+            float minX = std::min(qTL.x, qBL.x);
+            float maxX = std::max(qTR.x, qBR.x);
+            float minY = std::min(qTL.y, qTR.y);
+            float maxY = std::max(qBL.y, qBR.y);
+            float boxW = maxX - minX;
+            float boxH = maxY - minY;
+
+            if (!cacheInit || cachedLevel != level) {
+                cacheInit = true;
+                cachedLevel = level;
+                delete warpedCache;
+                warpedCache = nullptr;
+                if (Gdiplus::Bitmap* koiBmp = getVarmiloKoi108Bitmap()) {
+                    constexpr float kScale = 2.5f;
+                    int cw = std::max(1, (int)std::ceil(boxW * kScale));
+                    int ch = std::max(1, (int)std::ceil(boxH * kScale));
+                    auto* bmp = new Gdiplus::Bitmap(cw, ch, PixelFormat32bppARGB);
+                    if (bmp->GetLastStatus() == Gdiplus::Ok) {
+                        Gdiplus::Graphics cg(bmp);
+                        cg.Clear(Color(0, 0, 0, 0));
+                        cg.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+                        cg.SetPixelOffsetMode(PixelOffsetModeHalf);
+                        const int slices = 64;
+                        const float bw = (float)koiBmp->GetWidth();
+                        const float bh = (float)koiBmp->GetHeight();
+                        for (int i = 0; i < slices; ++i) {
+                            float v0 = (float)i / (float)slices;
+                            float v1 = (float)(i + 1) / (float)slices;
+                            Pt l = KeyboardLayout::screenQuadPoint(0.0f, v0);
+                            Pt r = KeyboardLayout::screenQuadPoint(1.0f, v0);
+                            Pt b = KeyboardLayout::screenQuadPoint(0.0f, v1);
+                            float sy = bh * v0;
+                            float sh = bh * (v1 - v0);
+                            cg.DrawImage(koiBmp,
+                                         RectF((l.x - minX) * kScale, (l.y - minY) * kScale,
+                                               (r.x - l.x) * kScale, ((b.y - l.y) + 0.6f) * kScale),
+                                         0.0f, sy, bw, sh, UnitPixel);
+                        }
+                        warpedCache = bmp;
+                    } else {
+                        delete bmp;
+                    }
+                }
+            }
+
+            if (warpedCache) {
                 GraphicsState ks = g.Save();
                 g.SetClip(&deckPath);
-                g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-                const int slices = 64;
-                const float bw = (float)koiBmp->GetWidth();
-                const float bh = (float)koiBmp->GetHeight();
-                for (int i = 0; i < slices; ++i) {
-                    float v0 = (float)i / (float)slices;
-                    float v1 = (float)(i + 1) / (float)slices;
-                    Pt l = KeyboardLayout::screenQuadPoint(0.0f, v0);
-                    Pt r = KeyboardLayout::screenQuadPoint(1.0f, v0);
-                    Pt b = KeyboardLayout::screenQuadPoint(0.0f, v1);
-                    float sy = bh * v0;
-                    float sh = bh * (v1 - v0);
-                    g.DrawImage(koiBmp, RectF(l.x, l.y, r.x - l.x, (b.y - l.y) + 0.6f),
-                                0.0f, sy, bw, sh, UnitPixel);
-                }
+                g.DrawImage(warpedCache, RectF(minX, minY, boxW, boxH),
+                            0.0f, 0.0f, (float)warpedCache->GetWidth(), (float)warpedCache->GetHeight(), UnitPixel);
                 g.Restore(ks);
             }
             for (const auto& kv : physics.keyGlow) {
