@@ -141,6 +141,7 @@ enum MenuCmd : UINT {
     CMD_KB_MILK,
     CMD_KB_HACKER,
     CMD_KB_RETRO,
+    CMD_KB_VARMILO_KOI_108,
     CMD_EYE_LIME,
     CMD_EYE_BLUE,
     CMD_EYE_AMBER,
@@ -1752,12 +1753,13 @@ const SkinSpec& activeSkin(const AppState& app) {
 }
 
 const KeyboardSkinSpec& builtInKeyboardSkin(KeyboardTheme theme) {
-    static const KeyboardSkinSpec themes[3] = {
+    static const KeyboardSkinSpec themes[4] = {
         KeyboardSkinSpec::builtInTheme(0),
         KeyboardSkinSpec::builtInTheme(1),
-        KeyboardSkinSpec::builtInTheme(2)
+        KeyboardSkinSpec::builtInTheme(2),
+        KeyboardSkinSpec::builtInTheme(3)
     };
-    int i = std::clamp((int)theme, 0, 2);
+    int i = std::clamp((int)theme, 0, 3);
     return themes[i];
 }
 
@@ -2766,17 +2768,18 @@ void rebuildCombosAndSync(AppState& app) {
     HWND kbCb = GetDlgItem(hwnd, ID_KB_COMBO);
     if (kbCb) {
         SendMessageW(kbCb, CB_RESETCONTENT, 0, 0);
-        const wchar_t* kbs[3] = {
+        const wchar_t* kbs[4] = {
             tr(L"\u7ECF\u5178\u5976\u767D\u6696\u9EC4", L"Classic Milk White", L"Классическая молочно-белая"),
             tr(L"\u6697\u591C\u6781\u5BA2\u9ED1", L"Midnight Hacker Black", L"Чёрная «Полночный хакер»"),
-            tr(L"\u590D\u53E4\u5976\u6CB9\u7070", L"Retro Cream Gray", L"Ретро кремово-серая")
+            tr(L"\u590D\u53E4\u5976\u6CB9\u7070", L"Retro Cream Gray", L"Ретро кремово-серая"),
+            tr(L"\u963F\u7C73\u6D1B \u9526\u9CA4\u5A18 108\u952E", L"Varmilo Koi 108", L"Varmilo Koi 108")
         };
-        for (int i = 0; i < 3; ++i) SendMessageW(kbCb, CB_ADDSTRING, 0, (LPARAM)kbs[i]);
+        for (int i = 0; i < 4; ++i) SendMessageW(kbCb, CB_ADDSTRING, 0, (LPARAM)kbs[i]);
         int sel = (int)app.settings.keyboardTheme;
         for (size_t i = 0; i < app.kbLibrary.skins.size(); ++i) {
             SendMessageW(kbCb, CB_ADDSTRING, 0, (LPARAM)utf8ToWide(app.kbLibrary.skins[i].name).c_str());
             if (!app.settings.customKeyboard.empty() && app.kbLibrary.skins[i].id == app.settings.customKeyboard) {
-                sel = 3 + (int)i;
+                sel = 4 + (int)i;
             }
         }
         SendMessageW(kbCb, CB_SETCURSEL, (WPARAM)sel, 0);
@@ -3242,11 +3245,11 @@ LRESULT CALLBACK settingsWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     app->settings.eyeTheme = (EyeColorTheme)sel;
                     app->settings.saveToRegistry();
                 } else if (id == ID_KB_COMBO) {
-                    if (sel < 3) {
+                    if (sel < 4) {
                         app->settings.customKeyboard.clear();
                         app->settings.keyboardTheme = (KeyboardTheme)sel;
-                    } else if ((size_t)(sel - 3) < app->kbLibrary.skins.size()) {
-                        app->settings.customKeyboard = app->kbLibrary.skins[sel - 3].id;
+                    } else if ((size_t)(sel - 4) < app->kbLibrary.skins.size()) {
+                        app->settings.customKeyboard = app->kbLibrary.skins[sel - 4].id;
                     }
                     app->settings.saveToRegistry();
                 } else if (id == ID_TYPING_LIMB_COMBO && sel <= 3) {
@@ -4533,6 +4536,11 @@ void showContextMenu(AppState& app, POINT screenPt) {
             app.settings.keyboardTheme = KeyboardTheme::RetroCream;
             app.settings.saveToRegistry();
             break;
+        case CMD_KB_VARMILO_KOI_108:
+            app.settings.customKeyboard.clear();
+            app.settings.keyboardTheme = KeyboardTheme::VarmiloKoi108;
+            app.settings.saveToRegistry();
+            break;
         case CMD_EYE_LIME:  app.settings.overrideSkinIris = true; app.settings.eyeTheme = EyeColorTheme::NeonChartreuse; app.settings.saveToRegistry(); break;
         case CMD_EYE_BLUE:  app.settings.overrideSkinIris = true; app.settings.eyeTheme = EyeColorTheme::SiameseBlue; app.settings.saveToRegistry(); break;
         case CMD_EYE_AMBER: app.settings.overrideSkinIris = true; app.settings.eyeTheme = EyeColorTheme::WarmAmber; app.settings.saveToRegistry(); break;
@@ -4794,6 +4802,7 @@ void tickAndRender(AppState& app) {
     const SkinSpec& curSkin = activeSkin(app);
     bool isClassicBuiltIn = (curSkin.id == "builtin:0" || curSkin.id == "builtin:1" || curSkin.id == "builtin:2" || curSkin.id == "builtin:3");
     updateGamepad(app,now,dt,curSkin.supportsGamepad());
+    KeyboardLayout::varmiloKoi108() = (activeKeyboardSkin(app).id == "builtin:3");
     app.physics.step(dt, wr, app.input, app.settings,
                      curSkin.typingStyle == SkinTypingStyle::Douni,
                      curSkin.renderStyle == SkinRenderStyle::Douni,

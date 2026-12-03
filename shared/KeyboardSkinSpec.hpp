@@ -27,7 +27,19 @@ struct KeyboardSkinSpec {
     static KeyboardSkinSpec builtInTheme(int themeIdx) {
         KeyboardSkinSpec s;
         s.builtIn = true;
-        if (themeIdx == 1) {
+        if (themeIdx == 3) {
+            s.id = "builtin:3";
+            s.name = "阿米洛 锦鲤娘 108键";
+            s.mouseBody   = SkinColor::rgba(0.969f, 0.953f, 0.922f);
+            s.mouseBorder = SkinColor::rgba(0.549f, 0.106f, 0.098f);
+            s.wheel       = SkinColor::rgba(0.898f, 0.663f, 0.235f);
+            s.base        = SkinColor::rgba(0.431f, 0.078f, 0.075f);
+            s.deck        = SkinColor::rgba(0.710f, 0.141f, 0.133f);
+            s.key         = SkinColor::rgba(0.969f, 0.953f, 0.922f);
+            s.keyBorder   = SkinColor::rgba(0.788f, 0.722f, 0.690f, 0.80f);
+            s.accent      = SkinColor::rgba(0.851f, 0.231f, 0.169f);
+            s.darkText    = true;
+        } else if (themeIdx == 1) {
             s.id = "builtin:1";
             s.name = "暗夜极客黑";
             s.mouseBody   = SkinColor::rgba(0.20f, 0.21f, 0.24f);

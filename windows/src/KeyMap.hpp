@@ -271,6 +271,11 @@ public:
         return v;
     }
 
+    static bool& varmiloKoi108() {
+        static bool v = false;
+        return v;
+    }
+
     static const std::vector<VisualKeycap>& keycaps() {
         static const std::vector<VisualKeycap> caps = build();
         return caps;
@@ -278,6 +283,17 @@ public:
 
     static Pt screenQuadPoint(float su, float sv) {
         const bool level = levelKeyboard();
+        if (varmiloKoi108()) {
+            const Pt topLeft     = level ? Pt{ 104.0f, 240.0f } : Pt{ 104.0f, 236.0f };
+            const Pt topRight    = level ? Pt{ 312.0f, 240.0f } : Pt{ 312.0f, 246.0f };
+            const Pt bottomLeft  = level ? Pt{  98.0f, 290.0f } : Pt{  98.0f, 286.0f };
+            const Pt bottomRight = level ? Pt{ 318.0f, 290.0f } : Pt{ 318.0f, 296.0f };
+            float topX = topLeft.x + (topRight.x - topLeft.x) * su;
+            float topY = topLeft.y + (topRight.y - topLeft.y) * su;
+            float botX = bottomLeft.x + (bottomRight.x - bottomLeft.x) * su;
+            float botY = bottomLeft.y + (bottomRight.y - bottomLeft.y) * su;
+            return { topX + (botX - topX) * sv, topY + (botY - topY) * sv };
+        }
         const Pt topLeft     = level ? Pt{ 109.0f, 242.0f } : Pt{ 109.0f, 238.0f };
         const Pt topRight    = level ? Pt{ 281.0f, 242.0f } : Pt{ 281.0f, 247.0f };
         const Pt bottomLeft  = level ? Pt{ 103.0f, 287.0f } : Pt{ 103.0f, 282.0f };
@@ -296,6 +312,39 @@ public:
     }
 
     static Pt canvasPointForKey(PhysicalKey key) {
+        if (varmiloKoi108()) {
+            // 108-key normalized center (u, v) in upright 108 layout -> rotated 180 deg via canvasPoint()
+            switch (key) {
+                case PhysicalKey::Escape: return canvasPoint(0.026f, 0.10f);
+                case PhysicalKey::F1: return canvasPoint(0.115f, 0.10f);
+                case PhysicalKey::F2: return canvasPoint(0.159f, 0.10f);
+                case PhysicalKey::F3: return canvasPoint(0.204f, 0.10f);
+                case PhysicalKey::F4: return canvasPoint(0.249f, 0.10f);
+                case PhysicalKey::F5: return canvasPoint(0.314f, 0.10f);
+                case PhysicalKey::F6: return canvasPoint(0.359f, 0.10f);
+                case PhysicalKey::F7: return canvasPoint(0.404f, 0.10f);
+                case PhysicalKey::F8: return canvasPoint(0.449f, 0.10f);
+                case PhysicalKey::F9: return canvasPoint(0.514f, 0.10f);
+                case PhysicalKey::F10: return canvasPoint(0.559f, 0.10f);
+                case PhysicalKey::F11: return canvasPoint(0.604f, 0.10f);
+                case PhysicalKey::F12: return canvasPoint(0.649f, 0.10f);
+                case PhysicalKey::ForwardDelete: return canvasPoint(0.705f, 0.44f);
+                case PhysicalKey::ArrowUp: return canvasPoint(0.750f, 0.74f);
+                case PhysicalKey::ArrowLeft: return canvasPoint(0.705f, 0.90f);
+                case PhysicalKey::ArrowDown: return canvasPoint(0.750f, 0.90f);
+                case PhysicalKey::ArrowRight: return canvasPoint(0.795f, 0.90f);
+                default: break;
+            }
+            PhysicalKey vk = visualKeyOf(key);
+            const auto& map = lookup();
+            auto it = map.find(vk);
+            if (it != map.end()) {
+                Pt c = it->second.normalizedCenter();
+                // Map 65% main block into 108-key main block (u in 0..0.67, v in 0.22..0.97)
+                return canvasPoint(c.x * 0.665f, 0.22f + c.y * 0.75f);
+            }
+            return canvasPoint(0.35f, 0.58f);
+        }
         PhysicalKey vk = visualKeyOf(key);
         const auto& map = lookup();
         auto it = map.find(vk);

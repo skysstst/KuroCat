@@ -15,6 +15,7 @@
 #include <string>
 #include "CatPhysics.hpp"
 #include "TabbyCoat.hpp"
+#include "VarmiloKoi108Texture.hpp"
 #include "../../shared/CoatPatterns.hpp"
 #include "../../shared/SkinSpec.hpp"
 #include "../../shared/Rig.hpp"
@@ -1722,6 +1723,7 @@ private:
 
     static void drawKeyboard(Gdiplus::Graphics& g, const CatPhysics& physics, const KeyboardSkinSpec& kbSkin, EyeColorTheme eyeTheme, bool showLegends, bool marquee, bool flipped = false) {
         using namespace Gdiplus;
+        KeyboardLayout::varmiloKoi108() = (kbSkin.id == "builtin:3");
         Pt tl = KeyboardLayout::screenQuadPoint(-0.012f, -0.04f);
         Pt tr = KeyboardLayout::screenQuadPoint(1.012f, -0.04f);
         Pt bl = KeyboardLayout::screenQuadPoint(-0.016f, 1.04f);
@@ -1803,6 +1805,43 @@ private:
             hb.SetSurroundColors(hSurr, &hCnt);
             g.FillPath(&hb, &hp);
             g.Restore(mqState);
+        }
+
+        if (kbSkin.id == "builtin:3") {
+            if (Gdiplus::Bitmap* koiBmp = getVarmiloKoi108Bitmap()) {
+                GraphicsState ks = g.Save();
+                g.SetClip(&deckPath);
+                g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+                const int slices = 64;
+                const float bw = (float)koiBmp->GetWidth();
+                const float bh = (float)koiBmp->GetHeight();
+                for (int i = 0; i < slices; ++i) {
+                    float v0 = (float)i / (float)slices;
+                    float v1 = (float)(i + 1) / (float)slices;
+                    Pt l = KeyboardLayout::screenQuadPoint(0.0f, v0);
+                    Pt r = KeyboardLayout::screenQuadPoint(1.0f, v0);
+                    Pt b = KeyboardLayout::screenQuadPoint(0.0f, v1);
+                    float sy = bh * v0;
+                    float sh = bh * (v1 - v0);
+                    g.DrawImage(koiBmp, RectF(l.x, l.y, r.x - l.x, (b.y - l.y) + 0.6f),
+                                0.0f, sy, bw, sh, UnitPixel);
+                }
+                g.Restore(ks);
+            }
+            for (const auto& kv : physics.keyGlow) {
+                if (kv.second <= 0.05f) continue;
+                Pt c = KeyboardLayout::canvasPointForKey(kv.first);
+                float r = 14.0f + kv.second * 5.0f;
+                GraphicsPath gp;
+                gp.AddEllipse(c.x - r, c.y - r, r * 2.0f, r * 2.0f);
+                PathGradientBrush pgb(&gp);
+                pgb.SetCenterColor(Color((BYTE)(95 * kv.second), glowCol.GetR(), glowCol.GetG(), glowCol.GetB()));
+                Color surr[1] = { Color(0, glowCol.GetR(), glowCol.GetG(), glowCol.GetB()) };
+                INT cnt = 1;
+                pgb.SetSurroundColors(surr, &cnt);
+                g.FillPath(&pgb, &gp);
+            }
+            return;
         }
 
         constexpr float padU = 0.0028f;

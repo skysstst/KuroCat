@@ -25,7 +25,8 @@ enum class CatCoatTheme : int {
 enum class KeyboardTheme : int {
     ClassicMilk = 0,
     MidnightHacker = 1,
-    RetroCream = 2
+    RetroCream = 2,
+    VarmiloKoi108 = 3
 };
 
 enum class EyeColorTheme : int {
@@ -89,7 +90,7 @@ struct CatSettings {
     bool runAsAdmin = false; // relaunch elevated so keys typed into admin-level apps/games are visible (UIPI)
     float scale = 1.0f;
     CatCoatTheme coatTheme = CatCoatTheme::ClassicBlack;
-    KeyboardTheme keyboardTheme = KeyboardTheme::ClassicMilk;
+    KeyboardTheme keyboardTheme = KeyboardTheme::VarmiloKoi108;
     EyeColorTheme eyeTheme = EyeColorTheme::NeonChartreuse;
     bool overrideSkinIris = false;
     // Content id (16 hex chars) of the imported .kurocat skin in use; empty = the built-in coatTheme.
@@ -168,7 +169,7 @@ struct CatSettings {
         runAsAdmin       = readDword(L"RunAsAdmin", 0) != 0;
         scale            = std::clamp((float)readDword(L"ScalePct", 100) / 100.0f, 0.45f, 2.50f);
         coatTheme        = (CatCoatTheme)std::clamp((int)readDword(L"CoatTheme", 0), 0, static_cast<int>(CatCoatTheme::Tabby));
-        keyboardTheme    = (KeyboardTheme)std::clamp((int)readDword(L"KeyboardTheme", 0), 0, 2);
+        keyboardTheme    = (KeyboardTheme)std::clamp((int)readDword(L"KeyboardTheme", 3), 0, 3);
         eyeTheme         = (EyeColorTheme)std::clamp((int)readDword(L"EyeTheme", 0), 0, (int)EyeColorTheme::OliveGold);
         overrideSkinIris = readDword(L"OverrideSkinIris", 0) != 0;
         {
